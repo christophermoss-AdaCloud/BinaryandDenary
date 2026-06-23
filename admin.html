@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive GCSE Binary & Shifts Tutor</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glow-bit-1 {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+        }
+        .glow-bit-0 {
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        GCSE Computer Science <span class="bg-indigo-500/20 text-indigo-400 text-xs px-2 py-0.5 rounded-full font-medium border border-indigo-500/30">Binary Booster</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Your Private Interactive CS Tutor</p>
+                </div>
+            </div>
+            
+            <!-- Progress Pill -->
+            <div class="hidden md:flex items-center space-x-4 bg-slate-800/80 px-4 py-1.5 rounded-full border border-slate-700/50">
+                <span class="text-xs text-slate-400">Tutor Progress:</span>
+                <div class="w-24 bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div id="overall-progress" class="bg-indigo-500 h-full transition-all duration-500" style="width: 10%"></div>
+                </div>
+                <span id="progress-percent" class="text-xs font-semibold text-indigo-400">10%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow flex flex-col gap-8">
+        
+        <!-- Quick Dashboard Stats / Welcome -->
+        <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900 border border-indigo-500/20 rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+            <div class="absolute -right-10 -bottom-10 text-indigo-500/5 pointer-events-none">
+                <i class="fa-solid fa-laptop-code text-9xl"></i>
+            </div>
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-400/10 text-indigo-400 border border-indigo-400/20 mb-3">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Interactive Tutor Session
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Master Binary & Shifts for GCSE</h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Hello! I'm your interactive tutor. We are going to conquer <strong>Binary & Denary</strong>, <strong>Negative Numbers</strong>, and <strong>Binary Shifts</strong>. Walk through the explanations below, play with the live simulators to build visual muscle-memory, and test your skills in the adaptive Quiz Arena.
+                </p>
+                
+                <!-- Did You Know Toast/Banner -->
+                <div class="mt-4 flex gap-3 bg-indigo-950/40 p-3 rounded-xl border border-indigo-500/10 text-xs sm:text-sm">
+                    <span class="text-indigo-400"><i class="fa-solid fa-lightbulb text-lg"></i></span>
+                    <p class="text-indigo-200">
+                        <strong>Did you know?</strong> Computer transistors are currently around <span class="underline decoration-indigo-400">7 nanometers</span> in size! The Apple iPhone 13 packing chip contains over <strong>15 billion transistors</strong>, each acting as a tiny 1 or 0 binary switch.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="flex overflow-x-auto pb-2 border-b border-slate-800 gap-2 no-scrollbar">
+            <button onclick="switchTab('basics')" id="tab-basics" class="tab-btn active px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 bg-indigo-600 text-white">
+                <i class="fa-solid fa-calculator mr-2"></i>1. Binary & Denary
+            </button>
+            <button onclick="switchTab('negative')" id="tab-negative" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-minus-circle mr-2"></i>2. Negative Numbers
+            </button>
+            <button onclick="switchTab('shifts')" id="tab-shifts" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-arrows-left-right mr-2"></i>3. Binary Shifts
+            </button>
+            <button onclick="switchTab('shifts-neg')" id="tab-shifts-neg" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">
+                <i class="fa-solid fa-circle-exclamation mr-2"></i>4. Shifts & Negative Numbers
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800 flex items-center">
+                <i class="fa-solid fa-fire mr-2 text-amber-500"></i>5. Interactive Quiz Arena
+            </button>
+        </div>
+
+        <!-- TAB CONTENT: BASICS (BINARY & DENARY) -->
+        <div id="content-basics" class="tab-content block space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Lesson Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-indigo-400">1.1</span> Understanding Base-10 vs Base-2
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                            <p>
+                                Humans use the <strong>denary (decimal or base-10)</strong> system. It utilizes ten digits ($0$-$9$), likely because we evolved counting with our ten fingers. 
+                            </p>
+                            <p>
+                                In denary, moving columns from right to left multiplies place values by <strong>10</strong>:
+                            </p>
+                            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 font-mono text-xs space-y-1">
+                                <div class="grid grid-cols-4 text-center text-indigo-400 border-b border-slate-800 pb-1">
+                                    <span>1000s</span><span>100s</span><span>10s</span><span>1s</span>
+                                </div>
+                                <div class="grid grid-cols-4 text-center text-white py-1">
+                                    <span>1</span><span>8</span><span>9</span><span>2</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400">
+                                This represents: $(1 \times 1000) + (8 \times 100) + (9 \times 10) + (2 \times 1) = 1892_{10}$
+                            </p>
+                            <p>
+                                Computers use <strong>binary (base-2)</strong>. Since transistors can only be <strong>ON (1)</strong> or <strong>OFF (0)</strong>, each column multiplies by <strong>2</strong> as you move right-to-left.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-indigo-400">1.2</span> Binary to Denary Conversion
+                        </h3>
+                        <p class="text-sm text-slate-300 mb-3 leading-relaxed">
+                            To convert any binary byte (8 bits) to denary, map it to the 8-bit place value table:
+                        </p>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 font-mono text-center text-xs space-y-1 mb-4">
+                            <div class="grid grid-cols-8 text-indigo-400 border-b border-slate-800 pb-1">
+                                <span>128</span><span>64</span><span>32</span><span>16</span><span>8</span><span>4</span><span>2</span><span>1</span>
+                            </div>
+                            <div class="grid grid-cols-8 text-emerald-400 font-bold py-1">
+                                <span>1</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>0</span><span>1</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Just sum up the values of the columns that contain a <strong class="text-emerald-400">1</strong>:
+                        </p>
+                        <p class="bg-slate-900 text-slate-200 text-center p-2.5 rounded-lg border border-slate-800 font-mono mt-2 text-sm">
+                            $128 + 8 + 4 + 1 = 141_{10}$
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Playground Widget -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/40 border-2 border-indigo-500/20 rounded-2xl p-6 shadow-xl relative">
+                        <div class="absolute top-4 right-4 bg-indigo-500/10 text-indigo-400 text-xs px-2.5 py-1 rounded-md border border-indigo-500/20 font-mono uppercase">
+                            Interactive Sandbox
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1">8-Bit Interactive Live Converter</h3>
+                        <p class="text-xs text-slate-400 mb-6">Click/tap on the switches (bits) below to turn them on or off and watch the conversion happen instantly.</p>
+
+                        <!-- The Bits Grid -->
+                        <div class="grid grid-cols-8 gap-2 sm:gap-4 mb-8">
+                            <!-- Bit 128 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">128</span>
+                                <button onclick="toggleBit(0)" id="bit-0" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 64 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">64</span>
+                                <button onclick="toggleBit(1)" id="bit-1" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 32 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">32</span>
+                                <button onclick="toggleBit(2)" id="bit-2" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 16 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">16</span>
+                                <button onclick="toggleBit(3)" id="bit-3" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 8 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">8</span>
+                                <button onclick="toggleBit(4)" id="bit-4" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 4 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">4</span>
+                                <button onclick="toggleBit(5)" id="bit-5" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 2 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">2</span>
+                                <button onclick="toggleBit(6)" id="bit-6" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 1 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">1</span>
+                                <button onclick="toggleBit(7)" id="bit-7" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Equation Output -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                <span class="text-xs uppercase font-semibold text-slate-400 tracking-wider">Active Equation Workings:</span>
+                                <div class="text-xs text-slate-400">
+                                    Binary: <span id="workings-binary" class="code-font font-bold text-indigo-400">11001101</span>
+                                </div>
+                            </div>
+                            <div id="workings-equation" class="text-sm md:text-base text-slate-200 font-mono whitespace-normal break-all">
+                                128 + 64 + 8 + 4 + 1
+                            </div>
+                            <div class="border-t border-slate-850 pt-3 flex justify-between items-baseline">
+                                <span class="text-slate-400 font-medium">Resulting Denary:</span>
+                                <span id="workings-denary" class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-indigo-400">205</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Self-Test Quickie -->
+                    <div class="bg-slate-800/30 border border-slate-750 rounded-2xl p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-white text-sm"><i class="fa-solid fa-graduation-cap text-indigo-400 mr-2"></i>Mini Concept-Check</h4>
+                            <span class="text-xs text-slate-400">Confidence Builder</span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-4">
+                            What is the denary value of the binary code <span class="code-font bg-slate-900 px-2 py-0.5 rounded border border-slate-750 text-indigo-300 font-bold">01010101</span>?
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="number" id="quick-check-ans" placeholder="Type your answer" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 flex-grow">
+                            <button onclick="checkMiniAnswer(85)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm px-5 py-2 rounded-lg transition-all">
+                                Check Workings
+                            </button>
+                        </div>
+                        <div id="quick-check-feedback" class="mt-3 text-xs hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: NEGATIVE NUMBERS -->
+        <div id="content-negative" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Theory Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-indigo-400">2.1</span> Representing Negative Values
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                            <p>
+                                Standard unsigned binary cannot represent negative numbers. GCSE computer science covers two main ways to solve this.
+                            </p>
+                            <div class="border-l-2 border-indigo-500 pl-4 space-y-3">
+                                <div>
+                                    <h4 class="font-semibold text-white">1. Sign & Magnitude</h4>
+                                    <p class="text-xs text-slate-400">
+                                        The most significant bit (MSB) acts strictly as a sign: <span class="text-emerald-400">0</span> for positive, <span class="text-red-400">1</span> for negative. The remaining 7 bits store the actual positive magnitude.
+                                    </p>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-white">2. Two's Complement (Most Common)</h4>
+                                    <p class="text-xs text-slate-400">
+                                        The most significant bit's column value is converted to a negative weight: <strong class="text-red-400">-128</strong> instead of $+128$. This system is brilliant because normal binary math additions work seamlessly.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-3">Two's Complement Cheat Code</h3>
+                        <p class="text-sm text-slate-300 mb-3">
+                            To find the negative representation of a positive denary number (e.g. $-38$):
+                        </p>
+                        <ol class="list-decimal list-inside text-xs text-slate-400 space-y-2">
+                            <li>Write down the positive binary value of the number ($+38$ = <code class="bg-slate-900 px-1 py-0.5 text-indigo-400 rounded">00100110</code>).</li>
+                            <li><strong>Invert</strong> all bits (change 1s to 0s and 0s to 1s) $\rightarrow$ <code class="bg-slate-900 px-1 py-0.5 text-indigo-400 rounded">11011001</code>.</li>
+                            <li><strong>Add 1</strong> to the inverted code $\rightarrow$ <code class="bg-slate-900 px-1 py-0.5 text-indigo-400 rounded">11011010</code>. This is $-38$!</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Simulation Panel -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/40 border-2 border-indigo-500/20 rounded-2xl p-6 shadow-xl relative">
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            <span class="bg-indigo-500/10 text-indigo-400 text-xs px-2 py-1 rounded-md border border-indigo-500/20 font-mono">Simulator</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Negative Bit-System visualizer</h3>
+                        <p class="text-xs text-slate-400 mb-6">Toggle the bits below, then change representation mode to see how the computer interprets the exact same bit combination!</p>
+
+                        <!-- Representation Selector Buttons -->
+                        <div class="grid grid-cols-3 gap-2 mb-6">
+                            <button id="mode-unsigned" onclick="setNegMode('unsigned')" class="bg-indigo-600 text-white px-3 py-2 text-xs font-semibold rounded-lg border border-indigo-500 transition-all">Unsigned (Positive)</button>
+                            <button id="mode-sigmag" onclick="setNegMode('sigmag')" class="bg-slate-800 text-slate-300 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 hover:bg-slate-750 transition-all">Sign & Magnitude</button>
+                            <button id="mode-twos" onclick="setNegMode('twos')" class="bg-slate-800 text-slate-300 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 hover:bg-slate-750 transition-all">Two's Complement</button>
+                        </div>
+
+                        <!-- Place Value Grid Header (Dynamic based on selected mode) -->
+                        <div class="grid grid-cols-8 gap-2 sm:gap-4 mb-8">
+                            <!-- Bit 128 (Dynamic Column Title) -->
+                            <div class="flex flex-col items-center">
+                                <span id="neg-col-1" class="text-xs font-mono font-bold text-red-400 mb-2">128</span>
+                                <button onclick="toggleNegBit(0)" id="negbit-0" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 64 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">64</span>
+                                <button onclick="toggleNegBit(1)" id="negbit-1" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 32 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">32</span>
+                                <button onclick="toggleNegBit(2)" id="negbit-2" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 16 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">16</span>
+                                <button onclick="toggleNegBit(3)" id="negbit-3" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 8 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">8</span>
+                                <button onclick="toggleNegBit(4)" id="negbit-4" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 4 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">4</span>
+                                <button onclick="toggleNegBit(5)" id="negbit-5" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                            <!-- Bit 2 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">2</span>
+                                <button onclick="toggleNegBit(6)" id="negbit-6" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400">
+                                    <div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div>
+                                    <span class="text-xs opacity-50 font-mono">0</span>
+                                </button>
+                            </div>
+                            <!-- Bit 1 -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs font-mono font-bold text-slate-400 mb-2">1</span>
+                                <button onclick="toggleNegBit(7)" id="negbit-7" class="w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white">
+                                    <span class="text-xs opacity-50 font-mono">1</span>
+                                    <div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Equation Output -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs uppercase font-semibold text-slate-400 tracking-wider">How Interpretation Works:</span>
+                                <span id="neg-interpretation-tag" class="text-xs font-bold text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-2 py-0.5 rounded">Unsigned Mode</span>
+                            </div>
+                            <div id="neg-equation-workings" class="text-sm font-mono text-slate-200">
+                                128 + 16 + 4 + 1
+                            </div>
+                            <div class="border-t border-slate-850 pt-3 flex justify-between items-baseline">
+                                <span class="text-slate-400 font-medium">Interpreted Denary:</span>
+                                <span id="neg-resulting-denary" class="text-3xl font-extrabold text-indigo-400">149</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: BINARY SHIFTS -->
+        <div id="content-shifts" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Theory Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-indigo-400">3.1</span> What is a Binary Shift?
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                            <p>
+                                A <strong>binary shift</strong> moves all bits in a byte left or right. It's a highly efficient way for computers to perform multiplication and division.
+                            </p>
+                            <div class="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-750">
+                                <div>
+                                    <span class="text-indigo-400 font-bold font-mono">LEFT Shift ($<<$)</span>
+                                    <p class="text-xs text-slate-300">
+                                        Multiplies a value. A Left Shift of 1 space multiplies the number by <strong class="text-emerald-400">2</strong>. A shift of 2 multiplies by <strong class="text-emerald-400">4</strong> ($2^2$), etc.
+                                    </p>
+                                </div>
+                                <hr class="border-slate-800">
+                                <div>
+                                    <span class="text-indigo-400 font-bold font-mono">RIGHT Shift ($>>$)</span>
+                                    <p class="text-xs text-slate-300">
+                                        Divides a value. A Right Shift of 1 space divides the number by <strong class="text-emerald-400">2</strong> (throwing away any fractional remainder).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-3">Overflow & Underflow</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            When bits are shifted, empty positions are filled with <strong class="text-slate-400">0</strong>.
+                        </p>
+                        <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                            If a <strong class="text-emerald-400">1</strong> is shifted past the boundaries of the 8-bit byte (left or right), it is lost. This causes:
+                        </p>
+                        <ul class="list-disc list-inside text-xs text-slate-400 mt-2 space-y-1">
+                            <li><strong class="text-red-400">Overflow</strong> (Left shift makes number too big to fit in 8 bits, data gets corrupted).</li>
+                            <li><strong class="text-amber-400">Underflow/Precision Loss</strong> (Right shift drops fractional values).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Simulation Panel -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/40 border-2 border-indigo-500/20 rounded-2xl p-6 shadow-xl relative">
+                        <div class="absolute top-4 right-4 bg-indigo-500/10 text-indigo-400 text-xs px-2 py-1 rounded-md border border-indigo-500/20 font-mono">Shift Engine</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Shift Simulator</h3>
+                        <p class="text-xs text-slate-400 mb-6">Enter a pattern, then perform shift operations using the control panel below. Watch the bits move!</p>
+
+                        <!-- Static Readout Grid -->
+                        <div class="grid grid-cols-8 gap-1.5 sm:gap-2 mb-6">
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">128</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">64</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">32</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">16</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">8</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">4</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">2</span>
+                            <span class="text-center text-xs font-mono font-bold text-slate-500">1</span>
+                        </div>
+
+                        <!-- Current Byte Visual Representation -->
+                        <div id="shift-byte-container" class="grid grid-cols-8 gap-1.5 sm:gap-2 mb-6">
+                            <!-- Populated in JS -->
+                        </div>
+
+                        <!-- Control Center -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-900 p-4 rounded-xl border border-slate-800">
+                            <!-- Left shifts -->
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider block">Multiply by 2</span>
+                                <div class="flex gap-2">
+                                    <button onclick="performShift('left', 1)" class="flex-1 bg-slate-800 hover:bg-slate-750 text-white font-mono text-xs py-2 rounded-lg border border-slate-700 transition">
+                                        Shift Left 1 (x2)
+                                    </button>
+                                    <button onclick="performShift('left', 2)" class="flex-1 bg-slate-800 hover:bg-slate-750 text-white font-mono text-xs py-2 rounded-lg border border-slate-700 transition">
+                                        Shift Left 2 (x4)
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Right shifts -->
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider block">Divide by 2</span>
+                                <div class="flex gap-2">
+                                    <button onclick="performShift('right', 1)" class="flex-1 bg-slate-800 hover:bg-slate-750 text-white font-mono text-xs py-2 rounded-lg border border-slate-700 transition">
+                                        Shift Right 1 (/2)
+                                    </button>
+                                    <button onclick="performShift('right', 2)" class="flex-1 bg-slate-800 hover:bg-slate-750 text-white font-mono text-xs py-2 rounded-lg border border-slate-700 transition">
+                                        Shift Right 2 (/4)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Card -->
+                        <div class="mt-4 flex justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                            <button onclick="resetShiftByte()" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 font-medium text-xs px-4 py-2 rounded-lg transition">
+                                <i class="fa-solid fa-undo mr-1.5"></i>Reset Byte (Pattern: 22)
+                            </button>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Active Value:</span>
+                                <span id="shift-denary-value" class="text-2xl font-mono font-bold text-indigo-400">22</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: SHIFTS AND NEGATIVE NUMBERS -->
+        <div id="content-shifts-neg" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Theory Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="text-indigo-400">4.1</span> Logical vs Arithmetic Shifts
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
+                            <p>
+                                What happens when we right shift a negative Two's Complement number?
+                            </p>
+                            <p>
+                                Consider $-16$ (<code class="bg-slate-900 px-1 py-0.5 rounded font-mono text-indigo-400">11110000</code>). Let's shift it right by 1 space.
+                            </p>
+                            <div class="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-750">
+                                <div>
+                                    <span class="text-red-400 font-bold">1. Logical Right Shift</span>
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        A logical shift always brings in a <strong class="text-slate-200">0</strong>.
+                                    </p>
+                                    <p class="text-xs font-mono text-indigo-300 mt-1">
+                                        Result: <span class="text-amber-500 font-bold">0</span>1111000 = $+120_{10}$
+                                    </p>
+                                    <p class="text-[11px] text-red-400 italic">
+                                        Error! Dividing a negative number gave us a huge positive number. The sign bit was destroyed!
+                                    </p>
+                                </div>
+                                <hr class="border-slate-800">
+                                <div>
+                                    <span class="text-emerald-400 font-bold">2. Arithmetic Right Shift</span>
+                                    <p class="text-xs text-slate-400 mt-1">
+                                        An arithmetic shift copies/preserves the original Sign Bit (MSB).
+                                    </p>
+                                    <p class="text-xs font-mono text-indigo-300 mt-1">
+                                        Result: <span class="text-emerald-400 font-bold">1</span>1111000 = $-8_{10}$
+                                    </p>
+                                    <p class="text-[11px] text-emerald-400 italic">
+                                        Perfect! $-16$ divided by $2$ equals $-8$. The negative sign was kept intact!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-white mb-3">The Sign Bit Rule</h3>
+                        <ul class="space-y-2 text-xs text-slate-400">
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span><strong>Arithmetic Left:</strong> Behavior is identical to logical left shift (zeros are filled on the right).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span><strong>Arithmetic Right:</strong> Checks original MSB first. If MSB is 1, fills vacancy with 1. If MSB is 0, fills vacancy with 0.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Simulation Panel -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-slate-800/40 border-2 border-indigo-500/20 rounded-2xl p-6 shadow-xl relative">
+                        <div class="absolute top-4 right-4 bg-indigo-500/10 text-indigo-400 text-xs px-2 py-1 rounded-md border border-indigo-500/20 font-mono">Negative Shift Engine</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Two's Complement Shift Visualizer</h3>
+                        <p class="text-xs text-slate-400 mb-6">Compare Logical vs Arithmetic right shifts side-by-side using a negative starting byte.</p>
+
+                        <!-- Preset Loader Button -->
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xs text-slate-300">Set Negative Template Number:</span>
+                            <div class="flex gap-2">
+                                <button onclick="setNegShiftTemplate(-16)" class="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg font-mono">
+                                    -16 (11110000)
+                                </button>
+                                <button onclick="setNegShiftTemplate(-64)" class="bg-slate-800 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg font-mono">
+                                    -64 (11000000)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Comparison Output Blocks -->
+                        <div class="space-y-5">
+                            <!-- Logical Shift Pipeline -->
+                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-red-400 tracking-wide uppercase"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Logical Right Shift (by 1)</span>
+                                    <span id="log-val-tag" class="text-xs text-slate-400 font-mono">Calculated value...</span>
+                                </div>
+                                <div id="log-byte-grid" class="grid grid-cols-8 gap-1 font-mono text-center text-xs">
+                                    <!-- Loaded in JS -->
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">
+                                    Empty space filled by <strong>0</strong>. Note how the sign bit changed from 1 to 0, breaking the negative value.
+                                </p>
+                            </div>
+
+                            <!-- Arithmetic Shift Pipeline -->
+                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-emerald-400 tracking-wide uppercase"><i class="fa-solid fa-circle-check mr-1"></i>Arithmetic Right Shift (by 1)</span>
+                                    <span id="arith-val-tag" class="text-xs text-slate-400 font-mono">Calculated value...</span>
+                                </div>
+                                <div id="arith-byte-grid" class="grid grid-cols-8 gap-1 font-mono text-center text-xs">
+                                    <!-- Loaded in JS -->
+                                </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">
+                                    Empty space filled by <strong>replicated sign bit (1)</strong>. The sign was successfully preserved, preserving division accuracy.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB CONTENT: QUIZ ARENA -->
+        <div id="content-quiz" class="tab-content hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left panel: Quiz Score and Confidence Insights -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 text-center space-y-4">
+                        <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-chart-line text-indigo-400 mr-2"></i>Performance Stats</h3>
+                        
+                        <div class="flex justify-around py-4">
+                            <div>
+                                <span class="text-xs text-slate-400 block">Total Solved</span>
+                                <span id="quiz-stat-solved" class="text-3xl font-extrabold text-white">0</span>
+                            </div>
+                            <div class="border-l border-slate-700 h-10 self-center"></div>
+                            <div>
+                                <span class="text-xs text-slate-400 block">Accuracy</span>
+                                <span id="quiz-stat-accuracy" class="text-3xl font-extrabold text-indigo-400">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Metacognitive Tracker -->
+                        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-left space-y-3">
+                            <span class="text-xs font-bold text-slate-300 block uppercase tracking-wider">Metacognitive Insight</span>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Tracking how well your self-confidence aligns with your actual correct answers.
+                            </p>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">When Confidence is HIGH:</span>
+                                    <span id="meta-high-correct" class="text-emerald-400 font-bold">N/A</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">When Confidence is LOW:</span>
+                                    <span id="meta-low-correct" class="text-indigo-400 font-bold">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Active Quiz Card -->
+                <div class="lg:col-span-8">
+                    <div class="bg-slate-800/40 border-2 border-indigo-500/20 rounded-2xl p-6 sm:p-8 shadow-xl relative min-h-[400px] flex flex-col justify-between">
+                        <!-- Top header -->
+                        <div>
+                            <div class="flex justify-between items-center mb-6">
+                                <span id="quiz-category" class="bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-xs px-3 py-1 rounded-md font-semibold">
+                                    Unsigned Binary Basics
+                                </span>
+                                <span class="text-xs text-slate-400 font-mono">Question <span id="quiz-q-num">1</span></span>
+                            </div>
+
+                            <!-- Question Statement -->
+                            <div class="space-y-4 mb-6">
+                                <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-white leading-snug">
+                                    Convert the binary number 01010101 into denary.
+                                </h3>
+                                <!-- Conditional visual element if any -->
+                                <div id="quiz-visual-aid" class="hidden"></div>
+                            </div>
+
+                            <!-- Input form -->
+                            <div class="space-y-4">
+                                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Your Answer</label>
+                                <input type="number" id="quiz-input" placeholder="Type denary or binary representation here" class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 text-white font-mono text-base rounded-xl px-4 py-3 focus:outline-none transition-all">
+                            </div>
+
+                            <!-- Metacognitive Confidence Selector -->
+                            <div class="mt-6 space-y-3">
+                                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">What is your level of confidence that your answer is correct?</span>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <button onclick="setConfidence('low')" id="conf-low" class="bg-slate-800 text-slate-300 border border-slate-700 py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-750 transition-all">
+                                        Low Confidence
+                                    </button>
+                                    <button onclick="setConfidence('medium')" id="conf-medium" class="bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl hover:bg-indigo-600/30 transition-all">
+                                        Medium Confidence
+                                    </button>
+                                    <button onclick="setConfidence('high')" id="conf-high" class="bg-slate-800 text-slate-300 border border-slate-700 py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-750 transition-all">
+                                        High Confidence
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-8 pt-6 border-t border-slate-800 flex justify-between items-center gap-4">
+                            <button id="skip-btn" onclick="generateNewQuestion()" class="text-slate-400 hover:text-slate-200 text-xs sm:text-sm font-medium transition">
+                                Skip / Try Another
+                            </button>
+                            <button id="submit-btn" onclick="submitQuizAnswer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/20">
+                                Check Workings & Answer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step explanation block (Appears after submission) -->
+                    <div id="quiz-explanation-box" class="hidden mt-6 bg-slate-850 border border-indigo-500/20 rounded-2xl p-6 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <span id="explanation-icon" class="p-2 rounded-xl text-white">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                            <div>
+                                <h4 id="explanation-title" class="font-bold text-white text-base">Spot on! Excellent conversion.</h4>
+                                <p id="explanation-body" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                                    Let's verify the workings here. Binary 11001100 translated to column values gives: 128 + 64 + 8 + 4 which is equal to 204.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-750 text-white font-semibold text-xs px-5 py-2.5 rounded-lg border border-slate-700 transition">
+                                Next Tutor Question <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-850 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-500">
+                Created as a personalized revision companion for GCSE Computer Science students. All calculations run client-side.
+            </p>
+            <div class="flex gap-4">
+                <a href="#" onclick="switchTab('basics')" class="text-xs text-slate-400 hover:text-indigo-400 transition">Binary Basics</a>
+                <span class="text-slate-700">|</span>
+                <a href="#" onclick="switchTab('shifts')" class="text-xs text-slate-400 hover:text-indigo-400 transition">Shifts</a>
+                <span class="text-slate-700">|</span>
+                <a href="#" onclick="switchTab('quiz')" class="text-xs text-slate-400 hover:text-indigo-400 transition">Quiz</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Scripts -->
+    <script>
+        // Track the user state
+        const state = {
+            progress: 10,
+            activeTab: 'basics',
+            // Interactive basics bits states: 128, 64, 32, 16, 8, 4, 2, 1
+            basicsBits: [1, 1, 0, 0, 1, 1, 0, 1], 
+            // Interactive negative bits states:
+            negBits: [1, 0, 0, 1, 0, 1, 0, 1],
+            negMode: 'unsigned', // 'unsigned', 'sigmag', 'twos'
+            // Shifts Byte array
+            shiftByte: [0, 0, 0, 1, 0, 1, 1, 0], // starting with 22
+            // Shifts negative numbers state
+            negShiftTemplate: -16, // Default negative number template
+
+            // Quiz data tracking
+            quiz: {
+                totalSolved: 0,
+                correctCount: 0,
+                currentConfidence: 'medium', // default active selection
+                history: [], // tracks confidence and accuracy for metacognition analysis
+                activeQuestion: null
+            }
+        };
+
+        // Initialize state outputs on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBasicsVisualizer();
+            updateNegVisualizer();
+            updateShiftVisualizer();
+            updateNegShiftsVisualizer();
+            generateNewQuestion();
+        });
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+            
+            // Remove active classes from buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'active');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+            });
+
+            // Show selected content
+            const activeContent = document.getElementById(`content-${tabId}`);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+                activeContent.classList.add('block');
+            }
+
+            // Highlight active button
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'active');
+            }
+
+            state.activeTab = tabId;
+
+            // Simple booster progression tracker logic
+            let baseProgressPercent = 10;
+            if (tabId === 'negative') baseProgressPercent = 35;
+            if (tabId === 'shifts') baseProgressPercent = 60;
+            if (tabId === 'shifts-neg') baseProgressPercent = 85;
+            if (tabId === 'quiz') baseProgressPercent = 100;
+
+            state.progress = Math.max(state.progress, baseProgressPercent);
+            document.getElementById('overall-progress').style.width = `${state.progress}%`;
+            document.getElementById('progress-percent').innerText = `${state.progress}%`;
+        }
+
+        /* ------------------ MODULE 1: BASICS WORKINGS ------------------ */
+        function toggleBit(index) {
+            state.basicsBits[index] = state.basicsBits[index] === 1 ? 0 : 1;
+            updateBasicsVisualizer();
+        }
+
+        function updateBasicsVisualizer() {
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            let activeEquation = [];
+            let totalVal = 0;
+            let binaryStr = "";
+
+            for(let i = 0; i < 8; i++) {
+                const bitVal = state.basicsBits[i];
+                const element = document.getElementById(`bit-${i}`);
+                binaryStr += bitVal;
+
+                if (bitVal === 1) {
+                    totalVal += weights[i];
+                    activeEquation.push(weights[i]);
+                    // Styling for active state
+                    element.className = "w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white";
+                    element.innerHTML = `<span class="text-xs opacity-50 font-mono">1</span><div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>`;
+                } else {
+                    // Styling for inactive state
+                    element.className = "w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400";
+                    element.innerHTML = `<div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div><span class="text-xs opacity-50 font-mono">0</span>`;
+                }
+            }
+
+            document.getElementById('workings-binary').innerText = binaryStr;
+            document.getElementById('workings-equation').innerText = activeEquation.length > 0 ? activeEquation.join(" + ") : "0";
+            document.getElementById('workings-denary').innerText = totalVal;
+        }
+
+        function checkMiniAnswer(expected) {
+            const inputVal = parseInt(document.getElementById('quick-check-ans').value);
+            const feedbackEl = document.getElementById('quick-check-feedback');
+            feedbackEl.classList.remove('hidden');
+
+            if (inputVal === expected) {
+                feedbackEl.className = "mt-3 text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-2.5 rounded-lg";
+                feedbackEl.innerHTML = `<strong>Correct!</strong> Column weights of 01010101 are: 64 + 16 + 4 + 1 = 85. Excellent conversion accuracy.`;
+            } else {
+                feedbackEl.className = "mt-3 text-xs bg-red-500/10 border border-red-500/20 text-red-400 p-2.5 rounded-lg";
+                feedbackEl.innerHTML = `<strong>Not quite.</strong> Remember, map the weights 128, 64, 32, 16, 8, 4, 2, 1 over the digits. Try adding $64 + 16 + 4 + 1$.`;
+            }
+        }
+
+        /* ------------------ MODULE 2: NEGATIVE NUMBERS ------------------ */
+        function setNegMode(mode) {
+            state.negMode = mode;
+            // update UI tabs
+            ['unsigned', 'sigmag', 'twos'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                if (m === mode) {
+                    btn.className = "bg-indigo-600 text-white px-3 py-2 text-xs font-semibold rounded-lg border border-indigo-500 transition-all";
+                } else {
+                    btn.className = "bg-slate-800 text-slate-300 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 hover:bg-slate-750 transition-all";
+                }
+            });
+
+            updateNegVisualizer();
+        }
+
+        function toggleNegBit(index) {
+            state.negBits[index] = state.negBits[index] === 1 ? 0 : 1;
+            updateNegVisualizer();
+        }
+
+        function updateNegVisualizer() {
+            const elementMSBTitle = document.getElementById('neg-col-1');
+            const interpretationTag = document.getElementById('neg-interpretation-tag');
+            
+            // Adjust the MSB visual label based on representation mode
+            if (state.negMode === 'twos') {
+                elementMSBTitle.innerText = "-128";
+                elementMSBTitle.className = "text-xs font-mono font-bold text-red-400 mb-2";
+                interpretationTag.innerText = "Two's Complement Mode";
+            } else if (state.negMode === 'sigmag') {
+                elementMSBTitle.innerText = "Sign (+/-)";
+                elementMSBTitle.className = "text-xs font-mono font-bold text-amber-400 mb-2";
+                interpretationTag.innerText = "Sign & Magnitude Mode";
+            } else {
+                elementMSBTitle.innerText = "128";
+                elementMSBTitle.className = "text-xs font-mono font-bold text-slate-400 mb-2";
+                interpretationTag.innerText = "Unsigned Mode";
+            }
+
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            let activeWorkings = [];
+            let total = 0;
+
+            for (let i = 0; i < 8; i++) {
+                const bitVal = state.negBits[i];
+                const btn = document.getElementById(`negbit-${i}`);
+
+                if (bitVal === 1) {
+                    // Visual activation
+                    btn.className = "w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-indigo-950 border-indigo-500 glow-bit-1 text-white";
+                    btn.innerHTML = `<span class="text-xs opacity-50 font-mono">1</span><div class="w-full bg-indigo-400 h-6 rounded shadow-inner self-start"></div>`;
+                } else {
+                    btn.className = "w-10 h-16 sm:w-14 sm:h-24 rounded-xl flex flex-col justify-between p-2 transition-all duration-300 border bg-slate-800 border-slate-700 text-slate-400";
+                    btn.innerHTML = `<div class="w-full bg-slate-600 h-6 rounded shadow-inner self-end"></div><span class="text-xs opacity-50 font-mono">0</span>`;
+                }
+
+                // Math calculation logic based on selected state mode
+                if (bitVal === 1) {
+                    if (i === 0) {
+                        if (state.negMode === 'twos') {
+                            total += -128;
+                            activeWorkings.push("-128");
+                        } else if (state.negMode === 'sigmag') {
+                            // MSB is sign, doesn't add to absolute magnitude weight, handled in output rendering
+                        } else {
+                            total += 128;
+                            activeWorkings.push("128");
+                        }
+                    } else {
+                        total += weights[i];
+                        activeWorkings.push(weights[i]);
+                    }
+                }
+            }
+
+            // Calculate output display
+            if (state.negMode === 'sigmag') {
+                // Calculate positive part first from remaining 7 bits
+                let magnitude = 0;
+                let magParts = [];
+                for (let i = 1; i < 8; i++) {
+                    if (state.negBits[i] === 1) {
+                        magnitude += weights[i];
+                        magParts.push(weights[i]);
+                    }
+                }
+                const isNegative = state.negBits[0] === 1;
+                total = isNegative ? -magnitude : magnitude;
+
+                const signStr = isNegative ? "Negative" : "Positive";
+                const signSymbol = isNegative ? "-" : "+";
+                document.getElementById('neg-equation-workings').innerHTML = 
+                    `<span class="text-amber-400">Sign bit is ${state.negBits[0]} (${signStr})</span>. Magnitude values: ${magParts.length > 0 ? magParts.join(" + ") : "0"} = ${magnitude}. <br><strong>Result: ${signSymbol}${magnitude}</strong>`;
+            } else {
+                document.getElementById('neg-equation-workings').innerText = activeWorkings.length > 0 ? activeWorkings.join(" + ") : "0";
+            }
+
+            document.getElementById('neg-resulting-denary').innerText = total;
+        }
+
+        /* ------------------ MODULE 3: BINARY SHIFTS ------------------ */
+        function updateShiftVisualizer() {
+            const container = document.getElementById('shift-byte-container');
+            container.innerHTML = '';
+            
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            let activeVal = 0;
+
+            for (let i = 0; i < 8; i++) {
+                const bitVal = state.shiftByte[i];
+                if (bitVal === 1) activeVal += weights[i];
+
+                const div = document.createElement('div');
+                div.className = `flex flex-col items-center justify-center p-3 rounded-xl border font-mono transition-all duration-300 ${bitVal === 1 ? 'bg-indigo-950/80 border-indigo-500 text-indigo-300 font-bold scale-105 shadow-md shadow-indigo-600/10' : 'bg-slate-900 border-slate-800 text-slate-500'}`;
+                div.innerHTML = `
+                    <span class="text-lg font-bold">${bitVal}</span>
+                `;
+                container.appendChild(div);
+            }
+
+            document.getElementById('shift-denary-value').innerText = activeVal;
+        }
+
+        function performShift(direction, count) {
+            let temp = [...state.shiftByte];
+            if (direction === 'left') {
+                for (let c = 0; c < count; c++) {
+                    temp.shift(); // remove most significant bit (causes potential overflow)
+                    temp.push(0); // add 0 onto end
+                }
+            } else { // right
+                for (let c = 0; c < count; c++) {
+                    temp.pop(); // remove least significant bit (causes underflow precision loss)
+                    temp.unshift(0); // bring in 0
+                }
+            }
+            state.shiftByte = temp;
+            updateShiftVisualizer();
+        }
+
+        function resetShiftByte() {
+            state.shiftByte = [0, 0, 1, 0, 1, 1, 0, 0]; // 32 + 8 + 4 = 44 (which shifted right becomes 22)
+            // Let's seed with exactly 22 so it corresponds cleanly to original loading sequence (00010110)
+            state.shiftByte = [0, 0, 0, 1, 0, 1, 1, 0];
+            updateShiftVisualizer();
+        }
+
+        /* ------------------ MODULE 4: SHIFTS & NEGATIVE ------------------ */
+        function setNegShiftTemplate(val) {
+            state.negShiftTemplate = val;
+            updateNegShiftsVisualizer();
+        }
+
+        function updateNegShiftsVisualizer() {
+            let originalByte = [];
+            let valLabel = "";
+            if (state.negShiftTemplate === -16) {
+                originalByte = [1, 1, 1, 1, 0, 0, 0, 0]; // Two's complement representation of -16
+                valLabel = "-16";
+            } else {
+                originalByte = [1, 1, 0, 0, 0, 0, 0, 0]; // Two's complement representation of -64
+                valLabel = "-64";
+            }
+
+            // Generate Logical Shift Result (Shift Right by 1, inject 0)
+            let logicalResult = [0, ...originalByte.slice(0, 7)];
+            // Compute resulting value (interpret as Unsigned / positive equivalent)
+            let logicalSum = 0;
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            logicalResult.forEach((bit, i) => {
+                if (bit === 1) logicalSum += weights[i];
+            });
+
+            // Generate Arithmetic Shift Result (Shift Right by 1, replicate sign bit [1])
+            let arithResult = [originalByte[0], ...originalByte.slice(0, 7)];
+            // Compute resulting Two's Complement value
+            let arithSum = 0;
+            arithResult.forEach((bit, i) => {
+                if (bit === 1) {
+                    if (i === 0) arithSum += -128;
+                    else arithSum += weights[i];
+                }
+            });
+
+            // Render Logical grid
+            const logGrid = document.getElementById('log-byte-grid');
+            logGrid.innerHTML = '';
+            logicalResult.forEach((bit, index) => {
+                const isNew = index === 0;
+                logGrid.innerHTML += `
+                    <div class="p-2.5 rounded-lg border font-mono ${isNew ? 'bg-red-950/40 border-red-500/40 text-red-400 font-bold' : 'bg-slate-950 border-slate-850 text-slate-300'}">
+                        <div class="text-base">${bit}</div>
+                        <div class="text-[9px] text-slate-500 font-bold">${isNew ? 'New' : weights[index]}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('log-val-tag').innerText = `Value: ${logicalSum} (Invalid calculation error!)`;
+
+            // Render Arithmetic grid
+            const arithGrid = document.getElementById('arith-byte-grid');
+            arithGrid.innerHTML = '';
+            arithResult.forEach((bit, index) => {
+                const isNew = index === 0;
+                arithGrid.innerHTML += `
+                    <div class="p-2.5 rounded-lg border font-mono ${isNew ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400 font-bold' : 'bg-slate-950 border-slate-850 text-slate-300'}">
+                        <div class="text-base">${bit}</div>
+                        <div class="text-[9px] text-slate-500 font-bold">${isNew ? 'Copied' : (index === 0 ? '-128' : weights[index])}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('arith-val-tag').innerText = `Value: ${arithSum} (Correct: division matches!)`;
+        }
+
+
+        /* ------------------ MODULE 5: ADAPTIVE GCSE QUIZ ARENA ------------------ */
+        const quizQuestions = [
+            {
+                category: "Unsigned Binary Basics",
+                question: "Convert the following byte into its denary value: 01010101",
+                correctAnswer: "85",
+                type: "number",
+                explanation: "Weights table: 64 + 16 + 4 + 1 = 85."
+            },
+            {
+                category: "Unsigned Binary Basics",
+                question: "Convert the denary number 38 into an 8-bit binary pattern.",
+                correctAnswer: "00100110",
+                type: "binary",
+                explanation: "38 = 32 + 4 + 2. Placing 1s in those column places yields: 00100110."
+            },
+            {
+                category: "Two's Complement Negative Numbers",
+                question: "In Two's Complement representation, what is the column value (weight) of the Most Significant Bit (MSB) in an 8-bit byte?",
+                correctAnswer: "-128",
+                type: "number",
+                explanation: "In an 8-bit Two's Complement scheme, the MSB has a negative weight of -128 instead of positive 128."
+            },
+            {
+                category: "Two's Complement Negative Numbers",
+                question: "Convert the negative denary number -5 into an 8-bit Two's Complement binary pattern. (Hint: Convert +5, invert, add 1).",
+                correctAnswer: "11111011",
+                type: "binary",
+                explanation: "Positive 5 is 00000101. Inverting all bits gives 11111010. Adding 1 yields: 11111011."
+            },
+            {
+                category: "Binary Shifts",
+                question: "If the binary byte 00010110 (denary 22) is shifted left by 2 places, what is its new denary value?",
+                correctAnswer: "88",
+                type: "number",
+                explanation: "Each left shift multiplies the value by 2. Shifting left by 2 positions multiplies the denary value by 4 (22 x 4 = 88)."
+            },
+            {
+                category: "Binary Shifts & Negative Numbers",
+                question: "If we want to divide a negative Two's Complement number by 2 using a right shift, which type of shift MUST we use to preserve the negative sign?",
+                correctAnswer: "arithmetic",
+                type: "text",
+                explanation: "An arithmetic right shift replicates/preserves the original MSB (the sign bit), which prevents the number from incorrectly switching to a positive value."
+            }
+        ];
+
+        function setConfidence(level) {
+            state.quiz.currentConfidence = level;
+            
+            // update UI classes
+            ['low', 'medium', 'high'].forEach(l => {
+                const btn = document.getElementById(`conf-${l}`);
+                if (l === level) {
+                    btn.className = "bg-indigo-600 text-white border border-indigo-500 py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl transition-all";
+                } else {
+                    btn.className = "bg-slate-800 text-slate-300 border border-slate-700 py-2 px-3 text-xs sm:text-sm font-semibold rounded-xl hover:bg-slate-750 transition-all";
+                }
+            });
+        }
+
+        function generateNewQuestion() {
+            // Hide previous explanation block
+            document.getElementById('quiz-explanation-box').classList.add('hidden');
+            document.getElementById('quiz-input').value = "";
+            
+            // Randomly select question
+            const randomIndex = Math.floor(Math.random() * quizQuestions.length);
+            const q = quizQuestions[randomIndex];
+            state.quiz.activeQuestion = q;
+
+            // Render elements
+            document.getElementById('quiz-category').innerText = q.category;
+            document.getElementById('quiz-question-text').innerText = q.question;
+            
+            // Reset active confidence selection to Medium for neutral baseline
+            setConfidence('medium');
+        }
+
+        function submitQuizAnswer() {
+            const userAns = document.getElementById('quiz-input').value.trim().toLowerCase();
+            const q = state.quiz.activeQuestion;
+            
+            if(!userAns) {
+                // Inline friendly message instead of window.alert
+                const expBox = document.getElementById('quiz-explanation-box');
+                expBox.classList.remove('hidden');
+                document.getElementById('explanation-icon').className = "p-2 rounded-xl text-white bg-amber-600";
+                document.getElementById('explanation-icon').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                document.getElementById('explanation-title').innerText = "Oops! Answer missing";
+                document.getElementById('explanation-body').innerText = "Please write an answer in the input box above first, then rate your confidence so we can analyze your metacognitive performance!";
+                return;
+            }
+
+            const isCorrect = userAns === q.correctAnswer.toLowerCase();
+            
+            // Track state history for metacognitive analysis
+            state.quiz.totalSolved++;
+            if (isCorrect) state.quiz.correctCount++;
+            
+            state.quiz.history.push({
+                confidence: state.quiz.currentConfidence,
+                correct: isCorrect
+            });
+
+            // Update performance scores UI
+            document.getElementById('quiz-stat-solved').innerText = state.quiz.totalSolved;
+            const acc = Math.round((state.quiz.correctCount / state.quiz.totalSolved) * 100);
+            document.getElementById('quiz-stat-accuracy').innerText = `${acc}%`;
+
+            // Compute Metacognitive analytics
+            computeMetacognition();
+
+            // Display Feedback Explanatory Details
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.remove('hidden');
+
+            const iconEl = document.getElementById('explanation-icon');
+            const titleEl = document.getElementById('explanation-title');
+            const bodyEl = document.getElementById('explanation-body');
+
+            if (isCorrect) {
+                iconEl.className = "p-2 rounded-xl text-white bg-emerald-600";
+                iconEl.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                titleEl.innerText = "Excellent! That is absolutely correct.";
+                bodyEl.innerHTML = `${q.explanation} <br><br><strong>Metacognitive feedback:</strong> You rated this question with <em>${state.quiz.currentConfidence} confidence</em>. Great self-evaluation!`;
+            } else {
+                iconEl.className = "p-2 rounded-xl text-white bg-red-600";
+                iconEl.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+                titleEl.innerText = `Ah, not quite. The correct answer is: ${q.correctAnswer}`;
+                bodyEl.innerHTML = `${q.explanation} <br><br>Don't worry! Computer Science is all about patterns. Try again or check the tutorials in the tabs above to refresh.`;
+            }
+        }
+
+        function computeMetacognition() {
+            const highConfAttempts = state.quiz.history.filter(h => h.confidence === 'high');
+            const lowConfAttempts = state.quiz.history.filter(h => h.confidence === 'low');
+
+            if (highConfAttempts.length > 0) {
+                const highCorrect = highConfAttempts.filter(h => h.correct).length;
+                const percent = Math.round((highCorrect / highConfAttempts.length) * 100);
+                document.getElementById('meta-high-correct').innerText = `${percent}% Accuracy`;
+            } else {
+                document.getElementById('meta-high-correct').innerText = "N/A";
+            }
+
+            if (lowConfAttempts.length > 0) {
+                const lowCorrect = lowConfAttempts.filter(h => h.correct).length;
+                const percent = Math.round((lowCorrect / lowConfAttempts.length) * 100);
+                document.getElementById('meta-low-correct').innerText = `${percent}% Accuracy`;
+            } else {
+                document.getElementById('meta-low-correct').innerText = "N/A";
+            }
+        }
+
+        function nextQuestion() {
+            generateNewQuestion();
+            // Increment UI question tracker
+            const curQ = parseInt(document.getElementById('quiz-q-num').innerText);
+            document.getElementById('quiz-q-num').innerText = curQ + 1;
+        }
+    </script>
+</body>
+</html>
